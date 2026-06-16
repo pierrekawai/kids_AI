@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0a0e1a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Rondelle">
+<title>Rondelle 🏒</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Exo+2:wght@700;900&family=Nunito:wght@600;700;800&display=swap');
+:root{--blue:#38bdf8;--red:#ef4444;--gold:#fbbf24;--navy:#0a0e1a;--ice:#e8f4fd;--glass:rgba(255,255,255,.06);--gb:rgba(255,255,255,.10)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--navy);font-family:'Nunito',sans-serif;color:#fff}
+.bg{position:fixed;inset:0;z-index:0;background:var(--navy)}
+.bg::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 40% at 50% 100%,rgba(56,189,248,.09) 0%,transparent 70%),radial-gradient(ellipse 60% 30% at 50% 0%,rgba(56,189,248,.05) 0%,transparent 60%)}
+.bg::after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,transparent 49.5%,rgba(56,189,248,.13) 49.5%,rgba(56,189,248,.13) 50.5%,transparent 50.5%),linear-gradient(to right,transparent 24.5%,rgba(239,68,68,.10) 24.5%,rgba(239,68,68,.10) 25.5%,transparent 25.5%),linear-gradient(to right,transparent 74.5%,rgba(239,68,68,.10) 74.5%,rgba(239,68,68,.10) 75.5%,transparent 75.5%)}
+.app{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;max-width:480px;margin:0 auto}
+
+/* HEADER */
+.header{padding:12px 16px 10px;display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(56,189,248,.15);background:rgba(10,14,26,.88);backdrop-filter:blur(14px);flex-shrink:0}
+.puck-wrap{width:48px;height:48px;position:relative;flex-shrink:0}
+.puck{width:48px;height:30px;border-radius:50%;background:radial-gradient(ellipse at 40% 35%,#252540 0%,#0c0c1e 100%);border:2px solid rgba(56,189,248,.35);display:flex;align-items:center;justify-content:center;font-size:16px;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);box-shadow:0 4px 14px rgba(0,0,0,.5);transition:border-color .3s,box-shadow .3s}
+.puck.talking{border-color:var(--blue);box-shadow:0 0 16px rgba(56,189,248,.5);animation:ptalk .35s ease-in-out infinite alternate}
+.puck.listening{border-color:var(--red);box-shadow:0 0 16px rgba(239,68,68,.5);animation:plisten 1s ease-in-out infinite}
+@keyframes ptalk{from{transform:translate(-50%,-50%) scaleY(1)}to{transform:translate(-50%,-50%) scaleY(.82) scaleX(1.06)}}
+@keyframes plisten{0%,100%{box-shadow:0 0 16px rgba(239,68,68,.4),0 0 0 0 rgba(239,68,68,0)}50%{box-shadow:0 0 16px rgba(239,68,68,.4),0 0 0 10px rgba(239,68,68,0)}}
+.header-info{flex:1}
+.hname{font-family:'Exo 2',sans-serif;font-size:16px;font-weight:900;color:var(--blue);text-transform:uppercase;letter-spacing:.5px}
+.hsub{font-size:10px;color:rgba(255,255,255,.4);font-weight:600;margin-top:1px}
+.lang-row{display:flex;gap:4px}
+.lbtn{background:var(--glass);border:1.5px solid var(--gb);border-radius:8px;color:rgba(255,255,255,.45);font-family:'Exo 2',sans-serif;font-size:10px;font-weight:800;padding:4px 9px;cursor:pointer;transition:all .2s}
+.lbtn.on{background:rgba(56,189,248,.14);border-color:var(--blue);color:var(--blue)}
+
+/* CHAT */
+.chat{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:9px;scroll-behavior:smooth}
+.chat::-webkit-scrollbar{width:3px}
+.chat::-webkit-scrollbar-thumb{background:rgba(56,189,248,.18);border-radius:2px}
+.mrow{display:flex;gap:8px;align-items:flex-end}
+.mrow.user{flex-direction:row-reverse}
+.micon{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.micon.ai{background:radial-gradient(ellipse at 40% 35%,#252540,#0c0c1e);border:1.5px solid rgba(56,189,248,.3)}
+.micon.user{background:linear-gradient(135deg,#ef4444,#dc2626)}
+.mbub{max-width:79%;padding:9px 13px;border-radius:16px;font-size:14px;font-weight:600;line-height:1.55;word-break:break-word}
+.mbub.ai{background:var(--glass);border:1px solid rgba(56,189,248,.18);color:var(--ice);border-bottom-left-radius:4px}
+.mbub.user{background:rgba(239,68,68,.14);border:1px solid rgba(239,68,68,.22);color:#fca5a5;border-bottom-right-radius:4px}
+.wcard{background:rgba(251,191,36,.09);border:1px solid rgba(251,191,36,.28);border-radius:12px;padding:9px 13px;margin-top:3px;font-size:13px}
+.wtitle{font-size:14px;font-weight:800;color:var(--gold);margin-bottom:3px}
+.wdef{color:rgba(255,255,255,.7);font-weight:600}
+.tdots{display:flex;gap:4px;align-items:center;padding:2px 0}
+.tdots span{width:6px;height:6px;border-radius:50%;background:var(--blue);animation:td 1.2s ease-in-out infinite}
+.tdots span:nth-child(2){animation-delay:.2s}
+.tdots span:nth-child(3){animation-delay:.4s}
+@keyframes td{0%,60%,100%{transform:translateY(0);opacity:.3}30%{transform:translateY(-5px);opacity:1}}
+
+/* TOPICS */
+.topics{padding:8px 12px;display:flex;gap:6px;overflow-x:auto;border-top:1px solid rgba(56,189,248,.08);flex-shrink:0}
+.topics::-webkit-scrollbar{display:none}
+.tbtn{background:var(--glass);border:1.5px solid rgba(56,189,248,.18);border-radius:20px;color:rgba(255,255,255,.55);font-family:'Nunito',sans-serif;font-size:11px;font-weight:700;padding:5px 11px;cursor:pointer;transition:all .2s;white-space:nowrap}
+.tbtn:active{background:rgba(56,189,248,.14);border-color:var(--blue);color:var(--blue)}
+
+/* WAVEFORM */
+.wfwrap{display:flex;justify-content:center;align-items:center;height:28px;flex-shrink:0}
+.wf{display:flex;gap:3px;align-items:center;opacity:0;transition:opacity .3s}
+.wf.on{opacity:1}
+.wbar{width:3px;border-radius:2px;min-height:3px;background:linear-gradient(to top,var(--red),var(--blue));animation:wb .7s ease-in-out infinite}
+@keyframes wb{0%,100%{height:3px}50%{height:var(--h,16px)}}
+
+/* MIC */
+.miczone{padding:10px 16px 14px;display:flex;flex-direction:column;align-items:center;gap:8px;background:rgba(10,14,26,.75);border-top:1px solid rgba(56,189,248,.10);flex-shrink:0}
+@supports(padding-bottom:env(safe-area-inset-bottom)){.miczone{padding-bottom:calc(14px + env(safe-area-inset-bottom))}}
+.micbtn{width:72px;height:72px;border-radius:50%;border:2px solid var(--blue);background:linear-gradient(135deg,#1e3a5f,#0e2340);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:28px;box-shadow:0 6px 20px rgba(56,189,248,.22);transition:all .2s}
+.micbtn:active:not(:disabled){transform:scale(.93)}
+.micbtn.rec{border-color:var(--red);background:linear-gradient(135deg,#7f1d1d,#450a0a);animation:mrec 1s ease-in-out infinite}
+.micbtn.speak{animation:mspk 1.8s ease-in-out infinite}
+.micbtn:disabled{opacity:.4;cursor:not-allowed;animation:none}
+@keyframes mrec{0%,100%{box-shadow:0 6px 20px rgba(239,68,68,.35),0 0 0 0 rgba(239,68,68,.3)}50%{box-shadow:0 6px 20px rgba(239,68,68,.35),0 0 0 12px rgba(239,68,68,0)}}
+@keyframes mspk{0%,100%{box-shadow:0 6px 20px rgba(56,189,248,.35),0 0 0 0 rgba(56,189,248,.2)}50%{box-shadow:0 6px 20px rgba(56,189,248,.35),0 0 0 12px rgba(56,189,248,0)}}
+.miclbl{font-size:11px;font-weight:700;color:rgba(255,255,255,.38);text-align:center;font-family:'Exo 2',sans-serif;letter-spacing:.5px;text-transform:uppercase;min-height:14px}
+
+/* INSTALL BANNER */
+.install{position:fixed;bottom:0;left:0;right:0;z-index:200;background:linear-gradient(135deg,#0ea5e9,#0369a1);padding:12px 16px;display:flex;align-items:center;gap:10px;transform:translateY(100%);transition:transform .4s ease}
+.install.show{transform:translateY(0)}
+.itxt{flex:1;font-size:13px;font-weight:700}
+.isub{font-size:11px;opacity:.8}
+.ibtn{background:#fff;color:#0369a1;border:none;border-radius:10px;font-family:'Exo 2',sans-serif;font-size:12px;font-weight:800;padding:7px 14px;cursor:pointer}
+.idis{background:none;border:none;color:rgba(255,255,255,.7);font-size:20px;cursor:pointer;padding:4px}
+
+/* TOAST */
+.toast{position:fixed;top:70px;left:50%;transform:translateX(-50%) translateY(-80px);background:rgba(239,68,68,.92);color:#fff;padding:10px 18px;border-radius:12px;font-size:13px;font-weight:700;z-index:300;transition:transform .3s;white-space:nowrap;max-width:88%}
+.toast.show{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="app">
+  <div class="header">
+    <div class="puck-wrap"><div class="puck" id="puck">🏒</div></div>
+    <div class="header-info">
+      <div class="hname">Rondelle</div>
+      <div class="hsub">Compagnon Hockey • 冰球夥伴</div>
+    </div>
+    <div class="lang-row">
+      <button class="lbtn on" onclick="setLang('fr')" id="bfr">FR</button>
+      <button class="lbtn" onclick="setLang('yue')" id="byue">粵</button>
+    </div>
+  </div>
+  <div class="chat" id="chat"></div>
+  <div class="topics" id="topics"></div>
+  <div class="wfwrap"><div class="wf" id="wf"></div></div>
+  <div class="miczone">
+    <button class="micbtn" id="micbtn" onclick="toggleMic()">🎙️</button>
+    <div class="miclbl" id="miclbl">Appuie pour parler</div>
+  </div>
+</div>
+<div class="install" id="install">
+  <div class="itxt">Installer l'app 🏒<div class="isub">Disponible hors-ligne</div></div>
+  <button class="ibtn" onclick="doInstall()">Installer</button>
+  <button class="idis" onclick="dismissInstall()">✕</button>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ── CONFIG — remplace par ton URL Cloudflare Worker après déploiement ──
+var WORKER_URL = 'REMPLACE_PAR_TON_URL_WORKER';
+// exemple : 'https://rondelle-proxy.ton-user.workers.dev'
+
+var lang='fr', history=[], isRec=false, isSpeaking=false, recognition=null, deferredPWA=null;
+
+var SYS={
+fr:"Tu es RONDELLE, compagnon vocal pour enfants de 7-10 ans qui adorent le hockey sur glace.\nObjectif : apprendre des mots nouveaux et enrichir la culture generale (pays, animaux, sciences, histoire, sport).\n\nREGLES ABSOLUES :\n- Francais clair, simple, bien articule — tu parles a voix haute\n- Maximum 3 phrases courtes par reponse\n- Introduis UN mot nouveau par reponse. Termine toujours par : MOT: [le mot] = [explication simple max 8 mots]\n- Utilise des analogies hockey si possible\n- Pose UNE question simple a la fin\n- Ton : enthousiaste, comme un grand frere bienveillant\n- Jamais de contenu violent, effrayant ou inapproprie",
+yue:"你係冰球，7至10歲鍾意冰球嘅小朋友嘅聲音學習夥伴。\n目標：學新詞語，增廣見聞（地方、動物、科學、歷史、運動）。\n\n絕對規則：\n- 清晰、簡單、易明嘅廣東話 — 你係用聲音講嘢\n- 每次最多3句短句\n- 每次介紹一個新詞。結尾加：詞語: [個詞] = [少於8個字嘅簡單解釋]\n- 有機會用冰球比喻\n- 最後問一個簡單問題\n- 語氣：熱情，像好大哥\n- 絕對唔可以有暴力或不適當內容"
+};
+
+var TOPICS={
+fr:[
+  {e:'🌍',l:'Pays du monde',p:"Parle-moi d'un pays du monde de facon amusante"},
+  {e:'🦁',l:'Animaux',p:"Dis-moi quelque chose d'incroyable sur un animal"},
+  {e:'🚀',l:'Espace',p:"Parle-moi d'une planete ou de l'espace"},
+  {e:'⚡',l:'Sciences',p:"Explique-moi un truc scientifique cool"},
+  {e:'🏒',l:'Hockey',p:"Dis-moi quelque chose d'interessant sur le hockey sur glace"},
+  {e:'🗺️',l:'Histoire',p:"Raconte-moi un fait historique rigolo"}
+],
+yue:[
+  {e:'🌍',l:'世界各地',p:'有趣噉講一個世界上嘅地方俾我聽'},
+  {e:'🦁',l:'動物',p:'講一件關於動物嘅驚人事實'},
+  {e:'🚀',l:'太空',p:'講一個行星或者太空嘅事'},
+  {e:'⚡',l:'科學',p:'解釋一個好型嘅科學知識'},
+  {e:'🏒',l:'冰球',p:'講一些關於冰球嘅有趣嘢'},
+  {e:'🗺️',l:'歷史',p:'講一個有趣嘅歷史事實'}
+]};
+
+var WELCOME={
+fr:"He, salut champion ! Je suis Rondelle, ton co-equipier pour apprendre plein de trucs geniaux ! On va explorer le monde ensemble, aussi vite qu'une rondelle sur la glace ! Par quoi tu veux commencer ?",
+yue:"嘿，你好冠軍！我係冰球，你嘅學習隊友！我哋一齊探索世界，快得好似冰球滑行咁！你想由乜嘢開始呀？"
+};
+
+var LBL={
+fr:{idle:'APPUIE POUR PARLER',rec:"J'ECOUTE...",think:'JE REFLECHIS...',speak:'APPUIE POUR COUPER'},
+yue:{idle:'撳掣講嘢',rec:'聆聽緊...',think:'諗緊...',speak:'撳掣停止'}
+};
+
+/* ── LANG ── */
+function setLang(l){
+  lang=l;
+  document.getElementById('bfr').classList.toggle('on',l==='fr');
+  document.getElementById('byue').classList.toggle('on',l==='yue');
+  renderTopics(); setUI('idle'); stopTTS();
+  history=[]; document.getElementById('chat').innerHTML='';
+  setTimeout(function(){aiSay(WELCOME[lang]);},400);
+}
+
+/* ── TOPICS ── */
+function renderTopics(){
+  var c=document.getElementById('topics'); c.innerHTML='';
+  TOPICS[lang].forEach(function(t){
+    var b=document.createElement('button'); b.className='tbtn';
+    b.textContent=t.e+' '+t.l;
+    b.onclick=function(){sendText(t.p);};
+    c.appendChild(b);
+  });
+}
+
+/* ── CHAT BUBBLES ── */
+function addBubble(role,raw){
+  var chat=document.getElementById('chat');
+  var text=raw, wordData=null;
+  var m=raw.match(/(?:💡\s*)?(?:MOT|詞語)\s*[:：]\s*([^=\n]+?)\s*=\s*([^\n]+)/i);
+  if(m){text=raw.replace(m[0],'').trim();wordData={word:m[1].trim(),def:m[2].trim()};}
+  var row=document.createElement('div'); row.className='mrow '+role;
+  var icon=document.createElement('div'); icon.className='micon '+role;
+  icon.textContent=role==='ai'?'🏒':'⛸️';
+  var bub=document.createElement('div'); bub.className='mbub '+role;
+  bub.textContent=text;
+  if(role==='ai'){row.appendChild(icon);row.appendChild(bub);}
+  else{row.appendChild(bub);row.appendChild(icon);}
+  chat.appendChild(row);
+  if(wordData){
+    var card=document.createElement('div'); card.className='wcard';
+    var lbl=lang==='fr'?'Mot du jour':'今日詞語';
+    var dlbl=lang==='fr'?'Veut dire':'意思係';
+    card.innerHTML='<div class="wtitle">🥅 '+lbl+' : '+wordData.word+'</div><div class="wdef">'+dlbl+' : '+wordData.def+'</div>';
+    chat.appendChild(card);
+  }
+  chat.scrollTop=chat.scrollHeight;
+}
+function showTyping(){
+  var chat=document.getElementById('chat');
+  var row=document.createElement('div'); row.className='mrow ai'; row.id='trow';
+  var icon=document.createElement('div'); icon.className='micon ai'; icon.textContent='🏒';
+  var bub=document.createElement('div'); bub.className='mbub ai';
+  bub.innerHTML='<div class="tdots"><span></span><span></span><span></span></div>';
+  row.appendChild(icon); row.appendChild(bub); chat.appendChild(row);
+  chat.scrollTop=chat.scrollHeight;
+}
+function hideTyping(){var e=document.getElementById('trow');if(e)e.remove();}
+
+/* ── TOAST ── */
+function showToast(msg){
+  var t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  setTimeout(function(){t.classList.remove('show');},3500);
+}
+
+/* ── TTS ── */
+function stopTTS(){
+  window.speechSynthesis&&window.speechSynthesis.cancel();
+  isSpeaking=false; setPuck('idle');
+}
+function speak(text,cb){
+  if(!window.speechSynthesis){if(cb)cb();return;}
+  stopTTS();
+  var clean=text
+    .replace(/(?:MOT|詞語)\s*[:：][^\n]*/gi,'')
+    .replace(/[^\u0000-\u007E\u00C0-\u024F\u4E00-\u9FFF\u3400-\u4DBF\u0020-\u007E]/g,' ')
+    .replace(/\s+/g,' ').trim();
+  var u=new SpeechSynthesisUtterance(clean);
+  var voices=window.speechSynthesis.getVoices();
+  var lcode=lang==='fr'?'fr':'zh';
+  var voice=voices.find(function(v){return v.lang.startsWith(lcode)&&/female/i.test(v.name);})||
+            voices.find(function(v){return v.lang.startsWith(lcode);})||
+            voices.find(function(v){return v.lang.startsWith('zh');});
+  if(voice)u.voice=voice;
+  u.lang=lang==='fr'?'fr-FR':'zh-HK';
+  u.rate=0.88; u.pitch=1.1; u.volume=1;
+  u.onstart=function(){isSpeaking=true;setUI('speaking');setPuck('talking');};
+  u.onend=function(){isSpeaking=false;setUI('idle');setPuck('idle');if(cb)cb();};
+  u.onerror=function(){isSpeaking=false;setUI('idle');setPuck('idle');if(cb)cb();};
+  window.speechSynthesis.speak(u);
+  // Fix Android Chrome silent cut-off
+  var fix=setInterval(function(){
+    if(!window.speechSynthesis.speaking){clearInterval(fix);return;}
+    window.speechSynthesis.pause();window.speechSynthesis.resume();
+  },9000);
+}
+
+/* ── API ── */
+function aiSay(text){addBubble('ai',text);speak(text);}
+
+async function sendText(userText){
+  if(isSpeaking)stopTTS();
+  addBubble('user',userText);
+  history.push({role:'user',content:userText});
+  setUI('loading'); showTyping();
+  try{
+    if(!WORKER_URL||WORKER_URL==='REMPLACE_PAR_TON_URL_WORKER')
+      throw new Error('worker_url_missing');
+    var res=await fetch(WORKER_URL+'/api/chat',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({system:SYS[lang],messages:history})
+    });
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    var data=await res.json();
+    var reply=data.content&&data.content[0]?data.content[0].text:null;
+    if(!reply)throw new Error('empty response');
+    hideTyping();
+    history.push({role:'assistant',content:reply});
+    aiSay(reply);
+  }catch(err){
+    hideTyping(); setUI('idle');
+    if(err.message==='worker_url_missing')
+      showToast('Configure WORKER_URL dans index.html !');
+    else
+      showToast(lang==='fr'?'Erreur de connexion — reessaie !':'連接錯誤，再試！');
+  }
+}
+
+/* ── RECOGNITION ── */
+function buildRec(){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR)return null;
+  var r=new SR();
+  r.lang=lang==='fr'?'fr-FR':'zh-HK'; r.continuous=false; r.interimResults=true;
+  r.onstart=function(){isRec=true;setUI('recording');setPuck('listening');};
+  r.onresult=function(e){
+    var interim='',final='';
+    for(var i=e.resultIndex;i<e.results.length;i++){
+      if(e.results[i].isFinal)final+=e.results[i][0].transcript;
+      else interim+=e.results[i][0].transcript;
+    }
+    if(interim)document.getElementById('miclbl').textContent=interim.substring(0,28)+'…';
+    if(final.trim()){isRec=false;recognition=null;sendText(final.trim());}
+  };
+  r.onerror=function(){
+    isRec=false;recognition=null;setUI('idle');setPuck('idle');
+    showToast(lang==='fr'?'Pas entendu — reessaie !':'冇聽到，再試！');
+  };
+  r.onend=function(){if(isRec){isRec=false;recognition=null;setUI('idle');setPuck('idle');}};
+  return r;
+}
+function toggleMic(){
+  if(isSpeaking){stopTTS();return;}
+  if(isRec){if(recognition)recognition.stop();return;}
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){alert(lang==='fr'?'Utilise Chrome sur Android !':'請用Android Chrome！');return;}
+  recognition=buildRec();
+  if(recognition)recognition.start();
+}
+
+/* ── UI ── */
+function setUI(state){
+  var btn=document.getElementById('micbtn'),lbl=document.getElementById('miclbl'),wf=document.getElementById('wf');
+  btn.className='micbtn'; btn.disabled=false;
+  switch(state){
+    case 'recording': btn.classList.add('rec');btn.textContent='🔴';lbl.textContent=LBL[lang].rec;wf.classList.add('on');break;
+    case 'loading':   btn.disabled=true;btn.textContent='⏳';lbl.textContent=LBL[lang].think;wf.classList.remove('on');break;
+    case 'speaking':  btn.classList.add('speak');btn.textContent='🔊';lbl.textContent=LBL[lang].speak;wf.classList.remove('on');break;
+    default:          btn.textContent='🎙️';lbl.textContent=LBL[lang].idle;wf.classList.remove('on');
+  }
+}
+function setPuck(s){
+  var p=document.getElementById('puck'); p.className='puck';
+  if(s==='talking'){p.classList.add('talking');p.textContent='🗣️';}
+  else if(s==='listening'){p.classList.add('listening');p.textContent='👂';}
+  else p.textContent='🏒';
+}
+
+/* ── WAVEFORM ── */
+(function(){
+  var wf=document.getElementById('wf');
+  for(var i=0;i<18;i++){
+    var b=document.createElement('div'); b.className='wbar';
+    b.style.setProperty('--h',(5+Math.random()*22)+'px');
+    b.style.animationDelay=(i*0.055)+'s';
+    b.style.animationDuration=(0.45+Math.random()*0.45)+'s';
+    wf.appendChild(b);
+  }
+})();
+
+/* ── PWA ── */
+window.addEventListener('beforeinstallprompt',function(e){
+  e.preventDefault(); deferredPWA=e;
+  setTimeout(function(){document.getElementById('install').classList.add('show');},4000);
+});
+function doInstall(){if(!deferredPWA)return;deferredPWA.prompt();deferredPWA.userChoice.then(function(){deferredPWA=null;dismissInstall();});}
+function dismissInstall(){document.getElementById('install').classList.remove('show');}
+
+/* ── SW ── */
+if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(function(){});
+
+/* ── INIT ── */
+window.speechSynthesis.onvoiceschanged=function(){};
+renderTopics();
+setTimeout(function(){aiSay(WELCOME[lang]);},600);
+</script>
+</body>
+</html>
